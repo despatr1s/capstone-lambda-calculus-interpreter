@@ -73,6 +73,17 @@ class Level1Suite extends ScalaCheckSuite:
     }
   }
 
+  property("P1-7 evaluation is invariant under alpha-equivalence") {
+    val genPair = genTerm.flatMap(t => genVariant(t).map(u => (t, u)))
+    forAll(genPair, Gen.choose(0, 30)) { (pair, n) =>
+      val (t, u) = pair
+      (normalize(t, n), normalize(u, n)) match
+        case (Right(Normal(r1, k1)), Right(Normal(r2, k2))) => k1 == k2 && alphaEq(r1, r2)
+        case (Right(LimitReached(r1, m1)), Right(LimitReached(r2, m2))) => m1 == m2 && alphaEq(r1, r2)
+        case _ => false
+    }
+  }
+
   private def checkNormal(t: Term, steps: Int, expected: Term): Unit =
     normalize(t, 10000) match
       case Right(Normal(r, k)) =>

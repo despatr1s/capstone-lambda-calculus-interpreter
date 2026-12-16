@@ -37,3 +37,16 @@ object Generators:
       x <- genName
       b <- genTerm
     yield Abstraction(x, b)
+
+  def genVariant(t: Term): Gen[Term] = t match
+    case Variable(_) => Gen.const(t)
+    case Application(f, a) =>
+      for
+        f1 <- genVariant(f)
+        a1 <- genVariant(a)
+      yield Application(f1, a1)
+    case Abstraction(x, b) =>
+      for
+        b1 <- genVariant(b)
+        z  <- genName
+      yield alphaRename(Abstraction(x, b1), z).getOrElse(Abstraction(x, b1))
