@@ -125,3 +125,18 @@ class Level1Suite extends ScalaCheckSuite:
     val t = app(lam(List("x"), v("y")), app(omega, omega))
     checkNormal(t, 1, v("y"))
   }
+
+  test("REF10 L1 S K K = I") {
+    val s = lam(List("x", "y", "z"), app(v("x"), v("z"), app(v("y"), v("z"))))
+    val k = lam(List("x", "y"), v("x"))
+    val t = app(s, k, k)
+    checkNormal(t, 4, lam(List("z"), v("z")))
+  }
+
+  test("REF11 L1 Church 2 + 2") {
+    val plus = lam(List("m", "n", "f", "x"), app(v("m"), v("f"), app(v("n"), v("f"), v("x"))))
+    val two = lam(List("f", "x"), app(v("f"), app(v("f"), v("x"))))
+    val four = lam(List("f", "x"), app(v("f"), app(v("f"), app(v("f"), app(v("f"), v("x"))))))
+    val t = app(plus, two, two)
+    checkNormal(t, 6, four)
+  }
