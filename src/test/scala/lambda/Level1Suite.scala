@@ -84,6 +84,25 @@ class Level1Suite extends ScalaCheckSuite:
     }
   }
 
+  private def deepAbs(n: Int): Term =
+    (1 to n).foldLeft(v("x"))((acc, _) => Abstraction("y", acc))
+
+  test("F-9 deep term does not overflow the stack") {
+    val t = deepAbs(100000)
+    assertEquals(freeVars(t), Set("x"))
+    assert(alphaEq(t, t))
+    assert(printTerm(t).length > 100000)
+    assertEquals(freeVars(substitute(t, "x", v("w"))), Set("w"))
+  }
+
+  test("F-8 a hundred thousand steps do not overflow the stack") {
+    val omega = lam(List("x"), app(v("x"), v("x")))
+    normalize(app(omega, omega), 100000) match
+      case Right(LimitReached(_, m)) => assertEquals(m, 100000)
+      case other => fail(s"unexpected: $other")
+  }
+
+
   private def checkNormal(t: Term, steps: Int, expected: Term): Unit =
     normalize(t, 10000) match
       case Right(Normal(r, k)) =>
