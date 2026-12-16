@@ -184,3 +184,10 @@ class Level1Suite extends ScalaCheckSuite:
     val t = app(y, step, three)
     checkNormal(t, 646, six)
   }
+
+  test("L1-8 printer parenthesization") {
+    assertEquals(printTerm(lam(List("x", "y"), v("x"))), "λx.λy.x")
+    assertEquals(printTerm(app(v("f"), v("g"), v("h"))), "f g h")
+    assertEquals(printTerm(app(v("f"), app(v("g"), v("h")))), "f (g h)")
+    assertEquals(printTerm(app(lam(List("x"), v("x")), v("y"))), "(λx.x) y")
+  }

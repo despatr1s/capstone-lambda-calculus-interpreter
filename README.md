@@ -16,12 +16,32 @@ Solo project.
 
 | Requirement | Implementation (file → symbol) | Tests (file → test name) | Owner |
 |---|---|---|---|
+| L1-1 | src/main/scala/lambda/Term.scala → Term | Level1Suite.scala → "REF1 L1 basic beta-step" | @despatr1s |
+| L1-2 | src/main/scala/lambda/FreeVars.scala → freeVars | Level1Suite.scala → "P1-3 free variables of a substitution" | @despatr1s |
+| L1-3 | src/main/scala/lambda/Alpha.scala → alphaRename | Level1Suite.scala → "P1-1 alpha-renaming yields an alpha-equivalent term" | @despatr1s |
+| L1-4 | src/main/scala/lambda/AlphaEq.scala → alphaEq | Level1Suite.scala → "P1-1 alpha-equivalence is reflexive" | @despatr1s |
+| L1-5 | src/main/scala/lambda/Substitution.scala → substitute | Level1Suite.scala → "P1-2 substitution into a term without free x changes nothing", "P1-3 free variables of a substitution" | @despatr1s |
+| L1-6 | src/main/scala/lambda/Reduce.scala → step | Level1Suite.scala → "P1-4 a beta-step never introduces free variables", "P1-5 step returns None exactly when there is no redex" | @despatr1s |
+| L1-7 | src/main/scala/lambda/Normalize.scala → normalize | Level1Suite.scala → "P1-6 normalization respects the limit", "REF8 L1 step limit" | @despatr1s |
+| L1-8 | src/main/scala/lambda/Printer.scala → printTerm | Level1Suite.scala → "L1-8 printer parenthesization" | @despatr1s |
+| P1-1 | n/a | Level1Suite.scala → "P1-1 alpha-equivalence is reflexive", "P1-1 alpha-renaming yields an alpha-equivalent term" | @despatr1s |
+| P1-2 | n/a | Level1Suite.scala → "P1-2 substitution into a term without free x changes nothing" | @despatr1s |
+| P1-3 | n/a | Level1Suite.scala → "P1-3 free variables of a substitution" | @despatr1s |
+| P1-4 | n/a | Level1Suite.scala → "P1-4 a beta-step never introduces free variables" | @despatr1s |
+| P1-5 | n/a | Level1Suite.scala → "P1-5 step returns None exactly when there is no redex", "P1-5 normalizing a term without a redex returns it unchanged with k = 0" | @despatr1s |
+| P1-6 | n/a | Level1Suite.scala → "P1-6 normalization respects the limit" | @despatr1s |
+| P1-7 | n/a | Level1Suite.scala → "P1-7 evaluation is invariant under alpha-equivalence" | @despatr1s |
 
 ## Design decisions
 
-(to be filled in: fresh-name strategy, negative step limit handling)
+- **Fresh names (F-7).** `freshName(base, avoid)` is a pure function: it tries `base + 1`, `base + 2`, ... and returns the first candidate that is not in `avoid`. Substitution computes `avoid` as `FV(s) ∪ FV(body) ∪ {x}`, so the new name cannot capture a free variable and cannot be hit by the second substitution.
+- **Negative step limit (L1-7).** `normalize` returns `Left(NormError.InvalidLimit(limit))` for a negative limit; no exception is thrown.
+- **Stack safety (F-8, F-9).** `freeVars`, `alphaEq` and `printTerm` traverse the term with an explicit immutable stack and a `@tailrec` loop. `substitute` and `step` use `scala.util.control.TailCalls`. The normalization loop is `@tailrec`. Tests with a term of depth 100 000 and a limit of 100 000 steps check this.
+
 
 ## Build and test
 
-Requires JDK 21 and sbt.
-
+```
+sbt compile
+sbt test
+```
