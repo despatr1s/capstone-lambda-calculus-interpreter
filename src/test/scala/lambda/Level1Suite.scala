@@ -140,3 +140,17 @@ class Level1Suite extends ScalaCheckSuite:
     val t = app(plus, two, two)
     checkNormal(t, 6, four)
   }
+
+  test("REF13 L1 factorial of 3") {
+    val w = lam(List("x"), app(v("f"), app(v("x"), v("x"))))
+    val y = lam(List("f"), app(w, w))
+    val isZero = lam(List("n"), app(v("n"), lam(List("x", "t", "f"), v("f")), lam(List("t", "f"), v("t"))))
+    val one = lam(List("f", "x"), app(v("f"), v("x")))
+    val mul = lam(List("m", "n", "f"), app(v("m"), app(v("n"), v("f"))))
+    val pred = lam(List("n", "f", "x"), app(v("n"), lam(List("g", "h"), app(v("h"), app(v("g"), v("f")))), lam(List("u"), v("x")), lam(List("u"), v("u"))))
+    val step = lam(List("r", "n"), app(isZero, v("n"), one, app(mul, v("n"), app(v("r"), app(pred, v("n"))))))
+    val three = lam(List("f", "x"), app(v("f"), app(v("f"), app(v("f"), v("x")))))
+    val six = lam(List("f", "x"), app(v("f"), app(v("f"), app(v("f"), app(v("f"), app(v("f"), app(v("f"), v("x"))))))))
+    val t = app(y, step, three)
+    checkNormal(t, 646, six)
+  }
