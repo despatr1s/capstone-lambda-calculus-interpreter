@@ -84,3 +84,44 @@ class Level1Suite extends ScalaCheckSuite:
     val t = app(lam(List("x"), v("x")), v("y"))
     checkNormal(t, 1, v("y"))
   }
+
+  test("REF3 L1 capture avoidance") {
+    val t = app(lam(List("x", "y"), v("x")), v("y"))
+    checkNormal(t, 1, lam(List("z"), v("y")))
+  }
+
+  test("REF4 L1 capture avoidance, sugar") {
+    val t = app(lam(List("x", "y"), app(v("y"), v("x"))), v("y"))
+    checkNormal(t, 1, lam(List("z"), app(v("z"), v("y"))))
+  }
+
+  test("REF5 L1 variable shadowing") {
+    val t = app(lam(List("x", "x"), v("x")), v("y"))
+    checkNormal(t, 1, lam(List("x"), v("x")))
+  }
+
+  test("REF6 L1 reduction under abstraction") {
+    val t = lam(List("x"), app(lam(List("y"), v("y")), v("x")))
+    checkNormal(t, 1, lam(List("x"), v("x")))
+  }
+
+  test("REF7 L1 reduction in argument") {
+    val t = app(v("x"), app(lam(List("y"), v("y")), v("z")))
+    checkNormal(t, 1, app(v("x"), v("z")))
+  }
+
+  test("REF8 L1 step limit") {
+    val omega = lam(List("x"), app(v("x"), v("x")))
+    val t = app(omega, omega)
+    normalize(t, 10000) match
+      case Right(LimitReached(r, m)) =>
+        assertEquals(m, 10000)
+        assert(alphaEq(r, t), s"got ${printTerm(r)}")
+      case other => fail(s"unexpected: $other")
+  }
+
+  test("REF9 L1 normal order discards diverging argument") {
+    val omega = lam(List("x"), app(v("x"), v("x")))
+    val t = app(lam(List("x"), v("y")), app(omega, omega))
+    checkNormal(t, 1, v("y"))
+  }
