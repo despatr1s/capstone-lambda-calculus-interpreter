@@ -36,3 +36,43 @@ class Level3Suite extends FunSuite:
     assert(TermParser.parse("x )").isLeft)
     assert(TermParser.parse("()").isLeft)
   }
+
+  test("L3 sugar: lambda with several parameters") {
+    assertEquals(TermParser.parse("λx y.x"), TermParser.parse("λx.λy.x"))
+    assertEquals(
+      TermParser.parse("λx y.x"),
+      Right(Abstraction("x", Abstraction("y", Variable("x"))))
+    )
+  }
+
+  test("L3 backslash and unicode lambda produce identical AST") {
+    assertEquals(TermParser.parse("""\x.x"""), TermParser.parse("λx.x"))
+    assertEquals(TermParser.parse("""\x.x"""), Right(Abstraction("x", Variable("x"))))
+  }
+
+  test("L3 multi-character identifier without space binds single variable") {
+    assertEquals(
+      TermParser.parse("λxy.x"),
+      Right(Abstraction("xy", Variable("x")))
+    )
+  }
+
+  test("L3 lambda body extends as far right as possible") {
+    assertEquals(TermParser.parse("λx.x y"), TermParser.parse("λx.(x y)"))
+    assertEquals(
+      TermParser.parse("λx.x y"),
+      Right(Abstraction("x", Application(Variable("x"), Variable("y"))))
+    )
+  }
+
+  test("L3 trailing lambda and primed identifier application") {
+    assertEquals(TermParser.parse("f λx.x"), TermParser.parse("f (λx.x)"))
+    assertEquals(
+      TermParser.parse("f λx.x"),
+      Right(Application(Variable("f"), Abstraction("x", Variable("x"))))
+    )
+    assertEquals(
+      TermParser.parse("x'y"),
+      Right(Application(Variable("x'"), Variable("y")))
+    )
+  }

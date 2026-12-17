@@ -20,9 +20,25 @@ object TermParser:
 
   private val variable: Parser[Term] = ident.map(Variable(_)) <* ws0
 
+  private val lambdaSym: Parser[Unit] = (Parser.char('λ') | Parser.char('\\')).void <* ws0
+  private val dot: Parser[Unit]       = Parser.char('.') <* ws0
+  private val param: Parser[String]   = ident <* ws0
+
   private val term: Parser[Term] = Parser.recursive[Term] { rec =>
     val atom: Parser[Term] = variable | (lparen *> rec <* rparen)
-    atom.rep.map(atoms => atoms.reduceLeft(Application(_, _)))
+
+    val lambda: Parser[Term] =
+      ((lambdaSym *> param.rep <* dot) ~ rec).map { (params, body) =>
+        params.toList.foldRight(body)((p, acc) => Abstraction(p, acc))
+      }
+
+    val app: Parser[Term] =
+      (atom.rep ~ lambda.?).map { (atoms, trailing) =>
+        val f = atoms.reduceLeft(Application(_, _))
+        trailing.fold(f)(l => Application(f, l))
+      }
+
+    lambda | app
   }
 
   def parse(input: String): Either[ParseError, Term] =
