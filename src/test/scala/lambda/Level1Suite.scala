@@ -65,7 +65,7 @@ class Level1Suite extends ScalaCheckSuite:
   }
 
   property("P1-6 normalization respects the limit") {
-    forAll(genTerm, Gen.choose(0, 30)) { (t, n) =>
+    forAll(genTerm, Gen.oneOf(Gen.choose(0, 2), Gen.choose(0, 30)).flatMap(identity)) { (t, n) =>
       normalize(t, n) match
         case Right(Normal(r, k))       => k <= n && !hasRedex(r)
         case Right(LimitReached(r, m)) => m == n && hasRedex(r)
