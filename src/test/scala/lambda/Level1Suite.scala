@@ -185,6 +185,12 @@ class Level1Suite extends ScalaCheckSuite:
     checkNormal(t, 646, six)
   }
 
+  test("L1 freshName keeps primes at the end") {
+    assertEquals(freshName("x'", Set.empty), "x1'")
+    assertEquals(freshName("x'", Set("x1'")), "x2'")
+    assertEquals(freshName("x", Set("x1")), "x2")
+  }
+
   test("L1-8 printer parenthesization") {
     assertEquals(printTerm(lam(List("x", "y"), v("x"))), "λx.λy.x")
     assertEquals(printTerm(app(v("f"), v("g"), v("h"))), "f g h")
