@@ -6,7 +6,7 @@ Solo project.
 
 | Name | GitHub | Git author name / email | Directions covered |
 |---|---|---|---|
-| Illia Andriievskyi | despatr1s | Illia Andriievskyi / i.andriievskyi1@gmail.com |  Lambda calculus / Scala 3 |
+| Illia Andriievskyi | despatr1s | Illia Andriievskyi / i.andriievskyi1@gmail.com |  Lambda calculus and Scala 3 |
 
 ## Claimed levels
 
