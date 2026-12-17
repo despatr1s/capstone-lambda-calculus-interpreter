@@ -23,7 +23,7 @@ Solo project.
 | L1-5 | src/main/scala/lambda/Substitution.scala → substitute | Level1Suite.scala → "P1-2 substitution into a term without free x changes nothing", "P1-3 free variables of a substitution" | @despatr1s |
 | L1-6 | src/main/scala/lambda/Reduce.scala → step | Level1Suite.scala → "P1-4 a beta-step never introduces free variables", "P1-5 step returns None exactly when there is no redex" | @despatr1s |
 | L1-7 | src/main/scala/lambda/Normalize.scala → normalize | Level1Suite.scala → "P1-6 normalization respects the limit", "REF8 L1 step limit" | @despatr1s |
-| L1-8 | src/main/scala/lambda/Printer.scala → printTerm | Level1Suite.scala → "L1-8 printer parenthesization" | @despatr1s |
+| L1-8 | src/main/scala/lambda/Printer.scala → printTerm | Level1Suite.scala → "L1 printer parenthesization (L1-8)" | @despatr1s |
 | P1-1 | n/a | Level1Suite.scala → "P1-1 alpha-equivalence is reflexive", "P1-1 alpha-renaming yields an alpha-equivalent term" | @despatr1s |
 | P1-2 | n/a | Level1Suite.scala → "P1-2 substitution into a term without free x changes nothing" | @despatr1s |
 | P1-3 | n/a | Level1Suite.scala → "P1-3 free variables of a substitution" | @despatr1s |

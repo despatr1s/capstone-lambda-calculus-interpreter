@@ -87,7 +87,7 @@ class Level1Suite extends ScalaCheckSuite:
   private def deepAbs(n: Int): Term =
     (1 to n).foldLeft(v("x"))((acc, _) => Abstraction("y", acc))
 
-  test("F-9 deep term does not overflow the stack") {
+  test("L1 F-9 deep term does not overflow the stack") {
     val t = deepAbs(100000)
     assertEquals(freeVars(t), Set("x"))
     assert(alphaEq(t, t))
@@ -95,7 +95,7 @@ class Level1Suite extends ScalaCheckSuite:
     assertEquals(freeVars(substitute(t, "x", v("w"))), Set("w"))
   }
 
-  test("F-8 a hundred thousand steps do not overflow the stack") {
+  test("L1 F-8 a hundred thousand steps do not overflow the stack") {
     val omega = lam(List("x"), app(v("x"), v("x")))
     normalize(app(omega, omega), 100000) match
       case Right(LimitReached(_, m)) => assertEquals(m, 100000)
@@ -191,7 +191,7 @@ class Level1Suite extends ScalaCheckSuite:
     assertEquals(freshName("x", Set("x1")), "x2")
   }
 
-  test("L1-8 printer parenthesization") {
+  test("L1 printer parenthesization (L1-8)") {
     assertEquals(printTerm(lam(List("x", "y"), v("x"))), "λx.λy.x")
     assertEquals(printTerm(app(v("f"), v("g"), v("h"))), "f g h")
     assertEquals(printTerm(app(v("f"), app(v("g"), v("h")))), "f (g h)")
