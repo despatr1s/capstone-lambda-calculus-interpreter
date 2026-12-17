@@ -15,9 +15,17 @@ object TermParser:
   // ident ::= lower { letter | digit | "_" } { "'" }
   private val ident: Parser[String] = (lower ~ idChar.rep0 ~ prime.rep0).string
 
-  private val variable: Parser[Term] = ident.map(Variable(_))
+  private val lparen: Parser[Unit] = Parser.char('(') <* ws0
+  private val rparen: Parser[Unit] = Parser.char(')') <* ws0
+
+  private val variable: Parser[Term] = ident.map(Variable(_)) <* ws0
+
+  private val term: Parser[Term] = Parser.recursive[Term] { rec =>
+    val atom: Parser[Term] = variable | (lparen *> rec <* rparen)
+    atom.rep.map(atoms => atoms.reduceLeft(Application(_, _)))
+  }
 
   def parse(input: String): Either[ParseError, Term] =
-    (ws0 *> variable <* ws0).parseAll(input).left.map { e =>
+    (ws0 *> term).parseAll(input).left.map { e =>
       ParseError(e.failedAtOffset, s"unexpected input at offset ${e.failedAtOffset}")
     }
