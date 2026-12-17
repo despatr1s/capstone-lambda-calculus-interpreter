@@ -76,3 +76,35 @@ class Level3Suite extends FunSuite:
       Right(Application(Variable("x'"), Variable("y")))
     )
   }
+
+  test("E1 L3 empty string") {
+    assert(TermParser.parse("").isLeft)
+  }
+
+  test("E2 L3 missing body") {
+    assert(TermParser.parse("λx.").isLeft)
+  }
+
+  test("E3 L3 missing parameter") {
+    assert(TermParser.parse("λ.x").isLeft)
+  }
+
+  test("E4 L3 missing dot") {
+    assert(TermParser.parse("λx y").isLeft)
+  }
+
+  test("E5 L3 unbalanced parenthesis") {
+    assert(TermParser.parse("(x").isLeft)
+  }
+
+  test("E6 L3 stray closing parenthesis") {
+    assert(TermParser.parse("x )").isLeft)
+  }
+
+  test("E7 L3 uppercase identifier") {
+    assert(TermParser.parse("X").isLeft)
+  }
+
+  test("E8 L3 digit is not an identifier") {
+    assert(TermParser.parse("1").isLeft)
+  }
