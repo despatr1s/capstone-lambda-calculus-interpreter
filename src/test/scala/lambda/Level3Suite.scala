@@ -182,3 +182,90 @@ class Level3Suite extends ScalaCheckSuite:
         case Left(err) => err.offset >= 0 && err.offset <= s.length
     }
   }
+
+  private val genWs0: Gen[String] =
+    Gen.listOf(Gen.oneOf(" ", "\t", "\r", "\n")).map(_.mkString)
+
+  private val genWs1: Gen[String] =
+    for
+      c <- Gen.oneOf(" ", "\t", "\n")
+      rest <- genWs0
+    yield c + rest
+
+  private val genLam: Gen[String] = Gen.oneOf("λ", "\\")
+
+  // необов'язкові зайві дужки (0, 1 або 2 пари) із пробілами всередині
+  private def extraParens(g: Gen[String]): Gen[String] =
+    for
+      k <- Gen.choose(0, 2)
+      s <- g
+      l <- genWs0
+      r <- genWs0
+    yield (1 to k).foldLeft(s)((acc, _) => "(" + l + acc + r + ")")
+
+  private def parenthesized(s: String): String = "(" + s + ")"
+
+  private def wrapFunc(t: Term, s: String): String = t match
+    case Abstraction(_, _) => parenthesized(s)
+    case _ => s
+
+  private def wrapArg(t: Term, s: String): String = t match
+    case Abstraction(_, _) | Application(_, _) => parenthesized(s)
+    case _ => s
+
+  private def decorate(t: Term): Gen[String] =
+    extraParens(t match
+      case Variable(n) => Gen.const(n)
+      case Abstraction(x, b) =>
+        for
+          lam <- genLam
+          w1 <- genWs0
+          w2 <- genWs0
+          w3 <- genWs0
+          bs <- decorate(b)
+        yield lam + w1 + x + w2 + "." + w3 + bs
+      case Application(f, a) =>
+        for
+          fs <- decorate(f)
+          ws <- genWs1
+          as <- decorate(a)
+        yield wrapFunc(f, fs) + ws + wrapArg(a, as)
+    )
+
+  property("P3-3 extra parentheses, whitespace and backslash do not change the tree") {
+    val genPair =
+      for
+        t <- genTerm
+        s <- decorate(t)
+        l <- genWs0
+        r <- genWs0
+      yield (t, l + s + r)
+    forAll(genPair) { (t, s) =>
+      TermParser.parse(s) == Right(t)
+    }
+  }
+
+  property("P3-4 sugar: λx1 … xn.t equals λx1.….λxn.t") {
+    val genParams = Gen.nonEmptyListOf(genName)
+    forAll(genParams, genTerm) { (params, body) =>
+      val sugared = "λ" + params.mkString(" ") + "." + printTerm(body)
+      val expanded = params.map(p => s"λ$p.").mkString + printTerm(body)
+      val r = TermParser.parse(sugared)
+      r == Right(params.foldRight(body)((p, acc) => Abstraction(p, acc))) && r == TermParser.parse(expanded)    }
+  }
+
+  test("L3 sugar and parentheses leave no trace (L3-3)") {
+    val expected = Right(Abstraction("x", Abstraction("y", Variable("x"))))
+    assertEquals(TermParser.parse("λx y.x"), expected)
+    assertEquals(TermParser.parse("λx.λy.x"), expected)
+    assertEquals(TermParser.parse("(λx.(λy.(x)))"), expected)
+  }
+
+  test("L3 error carries offset and message (L3-4)") {
+    TermParser.parse("x )") match
+      case Left(err) =>
+        assert(err.offset >= 0)
+        assert(err.message.nonEmpty)
+      case Right(_) =>
+        fail("expected Left")
+  }
