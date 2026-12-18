@@ -1,9 +1,12 @@
 package lambda
 
-import munit.FunSuite
+import munit.ScalaCheckSuite
+import org.scalacheck.{Arbitrary, Gen}
+import org.scalacheck.Prop.forAll
+import Generators.*
 import Term.*
 
-class Level3Suite extends FunSuite:
+class Level3Suite extends ScalaCheckSuite:
 
   test("L3 parses a single variable") {
     assertEquals(TermParser.parse("x"), Right(Variable("x")))
@@ -163,3 +166,19 @@ class Level3Suite extends FunSuite:
     assertEquals(TermParser.parse(input), Right(RefTerms.ref13))
   }
 
+  property("P3-1 round trip: parse(print(t)) == Right(t)") {
+    forAll(genTerm) { t =>
+      TermParser.parse(printTerm(t)) == Right(t)
+    }
+  }
+
+  private val genOddString: Gen[String] =
+    Gen.listOf(Gen.oneOf("λ", "\\", ".", "(", ")", " ", "\t", "x", "y", "X", "1", "'", "_")).map(_.mkString)
+
+  property("P3-2 parse is total and its result is consistent") {
+    forAll(Gen.oneOf(Arbitrary.arbitrary[String], genOddString)) { s =>
+      TermParser.parse(s) match
+        case Right(t) => TermParser.parse(printTerm(t)) == Right(t)
+        case Left(err) => err.offset >= 0 && err.offset <= s.length
+    }
+  }
